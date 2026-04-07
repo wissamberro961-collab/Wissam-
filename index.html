@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج وسام اليومي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #1e1e2e;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --danger: #ef4444;
+    --text: #f1f0ee;
+    --muted: #6b7280;
+    --prayer: #8b5cf6;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(245,158,11,0.06) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 100%, rgba(59,130,246,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  .header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    display: flex; flex-direction: column;
+  }
+  .logo-name {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 20px; font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .header-date {
+    text-align: left;
+    font-size: 12px; color: var(--muted);
+    line-height: 1.6;
+  }
+  .header-date span { display: block; }
+  .header-date .day-name { font-size: 14px; color: var(--text); font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    border: none; background: transparent;
+    color: var(--muted); font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--accent); color: #000; }
+  .tab:not(.active):hover { background: var(--border); color: var(--text); }
+
+  /* PAGES */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* MOTIVATIONAL BANNER */
+  .banner {
+    background: linear-gradient(135deg, #1a1400 0%, #1a0d00 100%);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .banner::before {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 100px; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(245,158,11,0.05));
+  }
+  .banner-quote {
+    font-size: 14px; font-weight: 600; line-height: 1.7;
+    color: #fcd34d;
+  }
+  .banner-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .card-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* DAILY SCHEDULE */
+  .schedule-block {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .schedule-block:last-child { border-bottom: none; }
+  .schedule-block:hover { padding-right: 6px; }
+  .time-badge {
+    background: var(--border);
+    padding: 4px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 700;
+    color: var(--muted); white-space: nowrap; flex-shrink: 0;
+    min-width: 68px; text-align: center;
+    font-family: monospace;
+  }
+  .time-badge.prayer { background: rgba(139,92,246,0.2); color: var(--prayer); border: 1px solid rgba(139,92,246,0.3); }
+  .time-badge.phone { background: rgba(245,158,11,0.15); color: var(--accent); border: 1px solid rgba(245,158,11,0.25); }
+  .time-badge.freelance { background: rgba(59,130,246,0.15); color: var(--accent2); border: 1px solid rgba(59,130,246,0.25); }
+  .time-badge.course { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.25); }
+  .time-badge.rest { background: rgba(107,114,128,0.15); color: var(--muted); }
+  .block-info { flex: 1; }
+  .block-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .block-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .block-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; cursor: pointer; font-size: 11px;
+  }
+  .block-check.done { background: var(--accent3); border-color: var(--accent3); }
+  .schedule-block.done .block-title { text-decoration: line-through; color: var(--muted); }
+
+  /* GOALS */
+  .goal-input-row {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .goal-input {
+    flex: 1; background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text); font-family: 'Cairo', sans-serif;
+    font-size: 13px; padding: 10px 12px; border-radius: 10px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .goal-input:focus { border-color: var(--accent); }
+  .goal-input::placeholder { color: var(--muted); }
+  .btn {
+    padding: 10px 16px; border-radius: 10px;
+    border: none; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700;
+    transition: all 0.2s;
+  }
+  .btn-accent { background: var(--accent); color: #000; }
+  .btn-accent:hover { background: #d97706; }
+  .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+
+  .goal-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+  .goal-item.done { opacity: 0.5; }
+  .goal-item.done .goal-text { text-decoration: line-through; }
+  .goal-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--muted); flex-shrink: 0;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 10px;
+  }
+  .goal-check.done { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+  .goal-text { flex: 1; font-size: 13px; line-height: 1.5; }
+  .goal-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px; }
+  .goal-del:hover { color: var(--danger); }
+
+  .priority-select {
+    background: var(--border); border: none; color: var(--text);
+    padding: 4px 8px; border-radius: 6px; font-size: 11px;
+    font-family: 'Cairo', sans-serif; cursor: pointer;
+  }
+  .priority-high { background: rgba(239,68,68,0.2); color: #f87171; border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+  .priority-med { background: rgba(245,158,11,0.2); color: #fbbf24; border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+  .priority-low { background: rgba(107,114,128,0.2); color: var(--muted); border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--surface); border-radius: 99px;
+    height: 8px; overflow: hidden; margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #f97316);
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); margin-bottom: 4px;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 900; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* PHONE REPAIR TRACKER */
+  .skill-list { display: flex; flex-direction: column; gap: 8px; }
+  .skill-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+  }
+  .skill-name { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .skill-lvl { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .level-dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dot {
+    width: 24px; height: 6px; border-radius: 3px;
+    background: var(--border); cursor: pointer; transition: all 0.2s;
+  }
+  .dot.active { background: var(--accent); }
+
+  /* INCOME TRACKER */
+  .income-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .income-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Cairo', sans-serif;
+    font-size: 13px; padding: 10px 12px; border-radius: 10px; outline: none;
+  }
+  .income-input:focus { border-color: var(--accent3); }
+  .income-list { display: flex; flex-direction: column; gap: 6px; }
+  .income-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .income-icon { font-size: 16px; }
+  .income-info { flex: 1; }
+  .income-title-text { font-size: 13px; font-weight: 600; }
+  .income-amount { font-size: 12px; color: var(--accent3); font-weight: 700; }
+  .income-date { font-size: 10px; color: var(--muted); }
+  .income-del { background: none; border: none; color: var(--muted); cursor: pointer; }
+
+  .total-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.05));
+    border: 1px solid rgba(16,185,129,0.3); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .total-label { font-size: 13px; color: var(--muted); }
+  .total-amount { font-size: 22px; font-weight: 900; color: var(--accent3); }
+
+  /* NOTE */
+  .notes-area {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text);
+    font-family: 'Cairo', sans-serif; font-size: 13px;
+    padding: 12px; border-radius: 10px; outline: none;
+    resize: vertical; min-height: 100px; line-height: 1.7;
+  }
+  .notes-area:focus { border-color: var(--accent2); }
+
+  /* WEEKLY VIEW */
+  .week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-bottom: 12px; }
+  .day-cell {
+    aspect-ratio: 1; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 10px; cursor: pointer; transition: all 0.2s;
+    gap: 2px;
+  }
+  .day-cell .day-label { color: var(--muted); }
+  .day-cell .day-num { font-weight: 700; font-size: 12px; }
+  .day-cell.today { border-color: var(--accent); background: rgba(245,158,11,0.1); }
+  .day-cell.done { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
+  .day-cell.done .day-num { color: var(--accent3); }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    color: var(--muted); text-transform: uppercase;
+    margin: 16px 0 8px; padding-right: 4px;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 10px; font-weight: 700;
+  }
+  .badge-phone { background: rgba(245,158,11,0.15); color: var(--accent); border: 1px solid rgba(245,158,11,0.2); }
+  .badge-freelance { background: rgba(59,130,246,0.15); color: var(--accent2); border: 1px solid rgba(59,130,246,0.2); }
+  .badge-idrak { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.2); }
+
+  /* BOTTOM PADDING */
+  .page { padding-bottom: 80px; }
+
+  /* FLOATING RESET */
+  .fab {
+    position: fixed; bottom: 20px; left: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); padding: 10px 14px; border-radius: 99px;
+    font-size: 11px; font-family: 'Cairo', sans-serif; cursor: pointer;
+    transition: all 0.2s; z-index: 50;
+  }
+  .fab:hover { color: var(--text); border-color: var(--accent); }
+
+  /* MOTIVATIONS */
+  .motivation-card {
+    background: linear-gradient(135deg, #0d0d1a, #0a0a14);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .motivation-text { font-size: 14px; line-height: 1.8; color: #93c5fd; font-weight: 500; }
+  .motivation-by { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* INCOME TYPE SELECT */
+  select.income-input { cursor: pointer; }
+
+  /* ANIMATION */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .page.active { animation: fadeIn 0.3s ease; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .tip-box {
+    background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 10px; padding: 10px 12px; margin-top: 10px;
+    font-size: 12px; color: #a78bfa; line-height: 1.6;
+  }
+
+  .streak-fire { font-size: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-name">🔧 برنامج وسام</div>
+    <div class="logo-sub">طريقك نحو الاستقلال المالي</div>
+  </div>
+  <div class="header-date">
+    <span class="day-name" id="hdrDay"></span>
+    <span id="hdrDate"></span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('today')">📅 اليوم</button>
+  <button class="tab" onclick="showTab('goals')">🎯 أهدافي</button>
+  <button class="tab" onclick="showTab('phone')">📱 الصيانة</button>
+  <button class="tab" onclick="showTab('income')">💰 الدخل</button>
+  <button class="tab" onclick="showTab('weekly')">📊 الأسبوع</button>
+  <button class="tab" onclick="showTab('motivation')">🔥 الدافع</button>
+</div>
+
+<!-- ============ TODAY ============ -->
+<div class="page active" id="tab-today">
+
+  <div class="banner">
+    <div class="banner-quote" id="dailyQuote">الفجر هو بداية النصر — اللي بيصحى بكير بيبني مستقبله بيده</div>
+    <div class="banner-sub" id="dailyDate"></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">مهام منجزة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statStreak">🔥0</div>
+      <div class="stat-label">أيام متتالية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statPct">0%</div>
+      <div class="stat-label">إنجاز اليوم</div>
+    </div>
+  </div>
+
+  <div class="progress-label">
+    <span>تقدم اليوم</span>
+    <span id="progressText">0 / 0</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="section-label">🕌 الصلوات والروتين الروحي</div>
+  <div class="card" id="prayerCard">
+    <div id="prayerBlocks"></div>
+  </div>
+
+  <div class="section-label">⚡ الجدول اليومي — بداية من الفجر</div>
+  <div class="card" id="scheduleCard">
+    <div id="scheduleBlocks"></div>
+  </div>
+
+  <div class="section-label">📝 ملاحظة اليوم</div>
+  <div class="card">
+    <textarea class="notes-area" id="dailyNote" placeholder="اكتب هون أي شي — أفكار، خطط، مشاعر..."></textarea>
+  </div>
+
+</div>
+
+<!-- ============ GOALS ============ -->
+<div class="page" id="tab-goals">
+
+  <div class="section-label">🎯 أهداف اليوم</div>
+  <div class="card">
+    <div class="goal-input-row">
+      <input class="goal-input" id="goalInput" placeholder="اكتب هدف جديد..." onkeydown="if(event.key==='Enter') addGoal()">
+      <select class="priority-select" id="goalPriority" style="border-radius:10px; padding:10px 10px;">
+        <option value="high">🔴 عالي</option>
+        <option value="med" selected>🟡 متوسط</option>
+        <option value="low">⚪ منخفض</option>
+      </select>
+    </div>
+    <button class="btn btn-accent" onclick="addGoal()" style="width:100%">+ إضافة هدف</button>
+    <div id="goalsList" style="margin-top:12px"></div>
+  </div>
+
+  <div class="section-label">🏆 أهداف بعيدة المدى</div>
+  <div class="card">
+    <div class="motivation-card" style="margin-bottom:0">
+      <div style="font-size:13px; font-weight:700; color:#fbbf24; margin-bottom:10px">أهدافك الكبيرة 🎯</div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <div style="display:flex; gap:10px; align-items:center">
+          <span style="font-size:16px">📱</span>
+          <div>
+            <div style="font-size:13px; font-weight:700">محل صيانة تلفونات خاص فيي</div>
+            <div style="font-size:11px; color:#6b7280">الهدف الرئيسي — استقلالية مالية كاملة</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center">
+          <span style="font-size:16px">💻</span>
+          <div>
+            <div style="font-size:13px; font-weight:700">فريلانسر ناجح على Upwork</div>
+            <div style="font-size:11px; color:#6b7280">ترجمة + مهارات رقمية → دخل ثابت</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center">
+          <span style="font-size:16px">📚</span>
+          <div>
+            <div style="font-size:13px; font-weight:700">إتقان صيانة التلفونات بكل تفاصيلها</div>
+            <div style="font-size:11px; color:#6b7280">سوفت وير + هارد وير + مهارة البيع</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center">
+          <span style="font-size:16px">🏡</span>
+          <div>
+            <div style="font-size:13px; font-weight:700">توفير دخل ثابت لتأمين مستقبلك</div>
+            <div style="font-size:11px; color:#6b7280">الاستقرار المالي في الضيعة والمنطقة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ PHONE REPAIR ============ -->
+<div class="page" id="tab-phone">
+
+  <div class="banner" style="background: linear-gradient(135deg,#1a0d00,#0d1400); border-color:rgba(245,158,11,0.3)">
+    <div class="banner-quote" style="font-size:13px">📱 صيانة التلفونات = مشروعك المستقبلي<br>كل مهارة تتعلمها هي قرش بيدخل جيبك</div>
+  </div>
+
+  <div class="section-label">🔧 مهاراتي — مستوى التقدم</div>
+  <div class="card">
+    <div class="skill-list" id="skillList"></div>
+  </div>
+
+  <div class="section-label">📓 سجل الإصلاحات والممارسة</div>
+  <div class="card">
+    <div class="goal-input-row">
+      <input class="goal-input" id="repairInput" placeholder="مثال: غيرت شاشة Samsung A50...">
+      <button class="btn btn-accent" onclick="addRepair()">+</button>
+    </div>
+    <div id="repairList"></div>
+  </div>
+
+  <div class="section-label">📚 المواضيع اللازم تتعلمها</div>
+  <div class="card">
+    <div style="display:flex; flex-direction:column; gap:10px" id="topicsList"></div>
+  </div>
+
+  <div class="tip-box">
+    💡 <strong>نصيحة الأسبوع:</strong> كل يوم ساعة ولو واحدة على الصيانة — بعد ٦ أشهر بكون عندك خبرة تشتغل فيها. السبت درس + باقي الأسبوع مراجعة ذاتية
+  </div>
+
+</div>
+
+<!-- ============ INCOME ============ -->
+<div class="page" id="tab-income">
+
+  <div class="total-box">
+    <div>
+      <div class="total-label">إجمالي الدخل المسجّل</div>
+      <div class="total-amount" id="totalIncome">0 $</div>
+    </div>
+    <span style="font-size:32px">💰</span>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:16px; color:var(--accent)">📱</div>
+      <div class="stat-num" id="phoneIncome" style="font-size:16px">0$</div>
+      <div class="stat-label">صيانة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:16px; color:var(--accent2)">💻</div>
+      <div class="stat-num" id="freelanceIncome" style="font-size:16px">0$</div>
+      <div class="stat-label">فريلانس</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:16px; color:var(--accent3)">🔄</div>
+      <div class="stat-num" id="otherIncome" style="font-size:16px">0$</div>
+      <div class="stat-label">أخرى</div>
+    </div>
+  </div>
+
+  <div class="section-label">➕ تسجيل دخل جديد</div>
+  <div class="card">
+    <div class="goal-input-row" style="flex-wrap:wrap">
+      <input class="income-input" id="incomeTitle" placeholder="مصدر الدخل..." style="min-width:0; flex:1">
+      <input class="income-input" id="incomeAmount" type="number" placeholder="المبلغ $" style="width:100px; flex-shrink:0">
+    </div>
+    <div class="goal-input-row" style="margin-top:8px">
+      <select class="income-input" id="incomeType">
+        <option value="phone">📱 صيانة تلفونات</option>
+        <option value="freelance">💻 فريلانس</option>
+        <option value="resell">🔄 إعادة بيع</option>
+        <option value="other">✨ أخرى</option>
+      </select>
+      <button class="btn btn-accent" onclick="addIncome()" style="white-space:nowrap">تسجيل</button>
+    </div>
+  </div>
+
+  <div class="section-label">📋 سجل المدفوعات</div>
+  <div class="income-list" id="incomeList">
+    <div style="text-align:center; color:var(--muted); padding:20px; font-size:13px">لا يوجد دخل مسجّل بعد<br><span style="font-size:11px">ابدأ بتسجيل أول قرش بتكسبه 💪</span></div>
+  </div>
+
+</div>
+
+<!-- ============ WEEKLY ============ -->
+<div class="page" id="tab-weekly">
+
+  <div class="section-label">📅 هاي الأسبوع</div>
+  <div class="card">
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="divider"></div>
+    <div style="display:flex; gap:12px; font-size:11px; color:var(--muted)">
+      <span>⬛ لم يكتمل</span>
+      <span style="color:var(--accent3)">🟩 أكتمل</span>
+      <span style="color:var(--accent)">🟧 اليوم</span>
+    </div>
+  </div>
+
+  <div class="section-label">📈 إحصائيات الأسبوع</div>
+  <div class="card">
+    <div id="weekStats"></div>
+  </div>
+
+  <div class="section-label">🗓 الجدول الأسبوعي الثابت</div>
+  <div class="card">
+    <div style="display:flex; flex-direction:column; gap:8px">
+      <div style="display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); align-items:center">
+        <span style="font-size:18px">📱</span>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--accent)">السبت</div>
+          <div style="font-size:12px; color:var(--muted)">درس صيانة التلفونات — الحضور إلزامي</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); align-items:center">
+        <span style="font-size:18px">💻</span>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--accent2)">الاثنين والأربعاء</div>
+          <div style="font-size:12px; color:var(--muted)">وقت تركيز Upwork + تقديم proposals</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); align-items:center">
+        <span style="font-size:18px">📚</span>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--accent3)">يومياً</div>
+          <div style="font-size:12px; color:var(--muted)">مراجعة صيانة + كورس أونلاين + إدراك</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; padding:8px 0; align-items:center">
+        <span style="font-size:18px">🤲</span>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--prayer)">كل يوم</div>
+          <div style="font-size:12px; color:var(--muted)">الصلوات الخمس في أوقاتها</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ MOTIVATION ============ -->
+<div class="page" id="tab-motivation">
+
+  <div class="section-label">🔥 اشحن طاقتك</div>
+
+  <div class="motivation-card">
+    <div class="motivation-text">أنت شاب بـ١٩ سنة، عندك وقت وطاقة وذكاء. اللي بيبدأ من الصفر وبيصمد، هو اللي بيبني أقوى مستقبل.</div>
+  </div>
+  <div class="motivation-card">
+    <div class="motivation-text">محلك الخاص مش حلم بعيد — هو هدف ممكن بعد سنة أو سنتين من التعلم والتنفيذ اليومي. كل جهاز بتصلحه هو خطوة.</div>
+  </div>
+  <div class="motivation-card">
+    <div class="motivation-text">السويري مش قيد — هي نقطة انطلاقك. أنا عارف أناس بدأوا من أصعب ظروف وبنوا أشياء عظيمة لأنهم ما استسلموا.</div>
+  </div>
+  <div class="motivation-card">
+    <div class="motivation-text">كل يوم بتمشي على البرنامج هو يوم قريبك من استقلالك. وكل يوم بتتكاسل هو يوم بتخسره من مستقبلك.</div>
+  </div>
+  <div class="motivation-card">
+    <div class="motivation-text">بسم الله توكلت — الفجر أول الطريق. الصلاة قوة. التعلم سلاح. الصبر انتصار.</div>
+  </div>
+
+  <div class="section-label">⚡ القواعد الذهبية</div>
+  <div class="card">
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div style="display:flex; gap:10px; align-items:flex-start">
+        <span style="font-size:18px; flex-shrink:0">1️⃣</span>
+        <div style="font-size:13px; line-height:1.7"><strong>الفجر = نقطة الصفر</strong> — ما بتصحى الساعة ٥ بتخسر بداية يوم منتج</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start">
+        <span style="font-size:18px; flex-shrink:0">2️⃣</span>
+        <div style="font-size:13px; line-height:1.7"><strong>التلفون أولاً</strong> — هي مهارتك الرئيسية ومشروعك المستقبلي</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start">
+        <span style="font-size:18px; flex-shrink:0">3️⃣</span>
+        <div style="font-size:13px; line-height:1.7"><strong>Upwork كل يوم</strong> — ولو بس تشوف وتتعلم، حافظ على الحضور</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start">
+        <span style="font-size:18px; flex-shrink:0">4️⃣</span>
+        <div style="font-size:13px; line-height:1.7"><strong>سجّل كل قرش</strong> — لازم تشوف نموك بعينك</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start">
+        <span style="font-size:18px; flex-shrink:0">5️⃣</span>
+        <div style="font-size:13px; line-height:1.7"><strong>البرنامج مش سجن</strong> — هو خارطة حريتك</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<button class="fab" onclick="confirmReset()">🔄 يوم جديد</button>
+
+<script>
+// ===================== DATA =====================
+const STORE = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch{ return null; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+const SCHEDULE = [
+  { time:'05:00', type:'prayer', title:'صلاة الفجر', desc:'استيقظ، توضأ، صلّي الفجر في وقته' },
+  { time:'05:30', type:'course', title:'وقت القرآن والأذكار', desc:'ربع ساعة تلاوة أو ذكر — يبدأ اليوم بنور' },
+  { time:'06:00', type:'phone', title:'مراجعة صيانة التلفونات', desc:'راجع درس السبت أو شاهد فيديو تعليمي جديد — ساعة كاملة' },
+  { time:'07:00', type:'course', title:'برنامج إدراك / تطوير ذات', desc:'ساعة تطوير نفسي — كورس أونلاين أو قراءة' },
+  { time:'08:00', type:'rest', title:'إفطار وراحة قصيرة', desc:'أكل صحي + مشي ١٠ دقائق' },
+  { time:'08:30', type:'freelance', title:'Upwork — بحث وتقديم', desc:'فتش عن Jobs، قدّم على ٢-٣ مشاريع ترجمة' },
+  { time:'10:00', type:'phone', title:'تطبيق عملي — صيانة', desc:'شغّل على أجهزة أو تمرن على المهارات بشكل يدوي' },
+  { time:'11:30', type:'rest', title:'راحة واستراحة', desc:'فترة ضرورية — لا تبالغ بها' },
+  { time:'12:00', type:'prayer', title:'صلاة الظهر', desc:'لا تأجلها — قومها في وقتها' },
+  { time:'12:30', type:'freelance', title:'متابعة Upwork + تحسين البروفايل', desc:'رد على رسائل، طور الـ Profile، تعلم شي جديد' },
+  { time:'14:00', type:'course', title:'كورس مهارة إضافية', desc:'يوتيوب أو منصة كورسات — ساعة تركيز كاملة' },
+  { time:'15:00', type:'prayer', title:'صلاة العصر', desc:'الصلاة في وقتها بركة وراحة' },
+  { time:'15:30', type:'phone', title:'بحث سوق التلفونات', desc:'أسعار قطع غيار، أجهزة مستعملة، فرص إعادة بيع' },
+  { time:'17:00', type:'rest', title:'وقت حر / رياضة', desc:'امشي، اتمرن، خذ هواء، العب PUBG بس بحدود' },
+  { time:'18:00', type:'prayer', title:'صلاة المغرب', desc:'أهم وقت في اليوم — لا تضيّعها' },
+  { time:'19:00', type:'course', title:'تخطيط الغد + مراجعة اليوم', desc:'اكتب ٣ أهداف لغداً، راجع إنجازاتك اليوم' },
+  { time:'20:00', type:'rest', title:'وقت العيلة', desc:'جلس مع أهلك، استرح، ابتعد عن الشاشة' },
+  { time:'21:30', type:'prayer', title:'صلاة العشاء', desc:'ختم اليوم بالصلاة' },
+  { time:'22:00', type:'rest', title:'نوم مبكر', desc:'النوم قبل ١٠:٣٠ = صحيان قوي الفجر' },
+];
+
+const SKILLS = [
+  { id:'soft', name:'تبديل الشاشات (Software)', emoji:'📱' },
+  { id:'hard', name:'تبديل البطاريات وقطع الغيار', emoji:'🔋' },
+  { id:'board', name:'إصلاح اللوحات الأم', emoji:'⚡' },
+  { id:'diag', name:'تشخيص الأعطال', emoji:'🔍' },
+  { id:'flash', name:'فلاش وبرمجة الأجهزة', emoji:'💾' },
+  { id:'sell', name:'البيع والتسويق', emoji:'💰' },
+];
+
+const TOPICS = [
+  { done:false, text:'أنواع شاشات OLED vs LCD' },
+  { done:false, text:'أدوات الصيانة الأساسية والمتقدمة' },
+  { done:false, text:'برامج الفلاش (Odin, SP Flash Tool...)' },
+  { done:false, text:'كيفية تشخيص مشاكل الشحن' },
+  { done:false, text:'إصلاح مشاكل الكاميرا والسبيكر' },
+  { done:false, text:'كيفية قراءة مخططات الدوائر الكهربائية' },
+  { done:false, text:'كيف تشتري وتبيع أجهزة مستعملة بربح' },
+  { done:false, text:'تسعير خدمات الصيانة في السوق اللبناني' },
+];
+
+const QUOTES = [
+  'الفجر هو بداية النصر — اللي بيصحى بكير بيبني مستقبله بيده',
+  'كل تلفون بتصلحه هو خطوة نحو محلك الخاص',
+  'التعلم اليوم = الدخل بكرا. ما في استثمار أحسن من نفسك',
+  'ما في فاشل — في ناس استسلموا قبل ما يوصلوا',
+  'ربنا بيحب اللي بيسعى — توكل وباشر',
+  'الفرق بين حلم وهدف: خطوة واحدة بتاخذها اليوم',
+  'سنة من الانضباط تعادل عشر سنوات من الندم',
+];
+
+// ===================== INIT =====================
+function init() {
+  setHeaderDate();
+  renderSchedule();
+  renderGoals();
+  renderSkills();
+  renderRepairs();
+  renderTopics();
+  renderIncome();
+  renderWeek();
+  renderWeekStats();
+  loadNote();
+  setQuote();
+  updateStats();
+}
+
+function setHeaderDate() {
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const now = new Date();
+  document.getElementById('hdrDay').textContent = days[now.getDay()];
+  document.getElementById('hdrDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('dailyDate').textContent = `${days[now.getDay()]}، ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+function setQuote() {
+  const d = new Date().getDay();
+  document.getElementById('dailyQuote').textContent = QUOTES[d % QUOTES.length];
+}
+
+// ===================== SCHEDULE =====================
+function renderSchedule() {
+  const done = STORE.get('scheduleDone') || {};
+  const prayers = SCHEDULE.filter(b => b.type === 'prayer');
+  const rest = SCHEDULE.filter(b => b.type !== 'prayer');
+
+  document.getElementById('prayerBlocks').innerHTML = prayers.map((b,i) => blockHTML(b, 'p'+i, done)).join('');
+  document.getElementById('scheduleBlocks').innerHTML = rest.map((b,i) => blockHTML(b, 's'+i, done)).join('');
+}
+
+function blockHTML(b, id, done) {
+  const isDone = !!done[id];
+  return `<div class="schedule-block ${isDone?'done':''}" onclick="toggleBlock('${id}', this)">
+    <div class="time-badge ${b.type}">${b.time}</div>
+    <div class="block-info">
+      <div class="block-title">${b.title}</div>
+      <div class="block-desc">${b.desc}</div>
+    </div>
+    <div class="block-check ${isDone?'done':''}" >${isDone?'✓':''}</div>
+  </div>`;
+}
+
+function toggleBlock(id, el) {
+  const done = STORE.get('scheduleDone') || {};
+  done[id] = !done[id];
+  STORE.set('scheduleDone', done);
+  el.classList.toggle('done');
+  const check = el.querySelector('.block-check');
+  check.classList.toggle('done');
+  check.textContent = done[id] ? '✓' : '';
+  updateStats();
+  updateStreak();
+}
+
+function updateStats() {
+  const done = STORE.get('scheduleDone') || {};
+  const total = SCHEDULE.length;
+  const count = Object.values(done).filter(Boolean).length;
+  const pct = total ? Math.round(count/total*100) : 0;
+  document.getElementById('statDone').textContent = count;
+  document.getElementById('statPct').textContent = pct+'%';
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressText').textContent = count+' / '+total;
+
+  const streak = STORE.get('streak') || 0;
+  document.getElementById('statStreak').textContent = '🔥'+streak;
+}
+
+function updateStreak() {
+  const done = STORE.get('scheduleDone') || {};
+  const total = SCHEDULE.length;
+  const count = Object.values(done).filter(Boolean).length;
+  if(count === total) {
+    const lastFull = STORE.get('lastFullDay');
+    const today = new Date().toDateString();
+    if(lastFull !== today) {
+      STORE.set('lastFullDay', today);
+      const s = (STORE.get('streak')||0) + 1;
+      STORE.set('streak', s);
+      document.getElementById('statStreak').textContent = '🔥'+s;
+    }
+  }
+}
+
+// ===================== GOALS =====================
+function addGoal() {
+  const input = document.getElementById('goalInput');
+  const prio = document.getElementById('goalPriority').value;
+  const text = input.value.trim();
+  if(!text) return;
+  const goals = STORE.get('goals') || [];
+  goals.unshift({ id: Date.now(), text, prio, done: false });
+  STORE.set('goals', goals);
+  input.value = '';
+  renderGoals();
+}
+
+function toggleGoal(id) {
+  const goals = STORE.get('goals') || [];
+  const g = goals.find(x=>x.id===id);
+  if(g) g.done = !g.done;
+  STORE.set('goals', goals);
+  renderGoals();
+}
+
+function deleteGoal(id) {
+  const goals = (STORE.get('goals')||[]).filter(x=>x.id!==id);
+  STORE.set('goals', goals);
+  renderGoals();
+}
+
+function renderGoals() {
+  const goals = STORE.get('goals') || [];
+  const el = document.getElementById('goalsList');
+  if(!goals.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">لا توجد أهداف بعد — أضف هدفك الأول!</div>'; return; }
+  el.innerHTML = goals.map(g => `<div class="goal-item ${g.done?'done':''}">
+    <div class="goal-check ${g.done?'done':''}" onclick="toggleGoal(${g.id})">${g.done?'✓':''}</div>
+    <div class="goal-text">${g.text}</div>
+    <span class="${g.prio==='high'?'priority-high':g.prio==='med'?'priority-med':'priority-low'}">${g.prio==='high'?'عالي':g.prio==='med'?'متوسط':'منخفض'}</span>
+    <button class="goal-del" onclick="deleteGoal(${g.id})">✕</button>
+  </div>`).join('');
+}
+
+// ===================== SKILLS =====================
+function renderSkills() {
+  const levels = STORE.get('skillLevels') || {};
+  document.getElementById('skillList').innerHTML = SKILLS.map(s => {
+    const lvl = levels[s.id] || 0;
+    const labels = ['مبتدئ','أساسي','متوسط','جيد','ممتاز'];
+    return `<div class="skill-item">
+      <div class="skill-name">${s.emoji} ${s.name} <span class="skill-lvl">${labels[lvl] || labels[0]}</span></div>
+      <div class="level-dots">
+        ${[0,1,2,3,4].map(i=>`<div class="dot ${i<=lvl?'active':''}" onclick="setSkill('${s.id}',${i})"></div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setSkill(id, val) {
+  const levels = STORE.get('skillLevels') || {};
+  levels[id] = val;
+  STORE.set('skillLevels', levels);
+  renderSkills();
+}
+
+// ===================== REPAIRS =====================
+function addRepair() {
+  const input = document.getElementById('repairInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const repairs = STORE.get('repairs') || [];
+  repairs.unshift({ id:Date.now(), text, date: new Date().toLocaleDateString('ar') });
+  STORE.set('repairs', repairs);
+  input.value = '';
+  renderRepairs();
+}
+
+function renderRepairs() {
+  const repairs = STORE.get('repairs') || [];
+  const el = document.getElementById('repairList');
+  if(!repairs.length) { el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0">لا يوجد سجل بعد — ابدأ بتسجيل أول إصلاح</div>'; return; }
+  el.innerHTML = repairs.slice(0,10).map(r=>`<div class="goal-item">
+    <span style="font-size:16px">🔧</span>
+    <div class="goal-text">${r.text}</div>
+    <span style="font-size:11px;color:var(--muted)">${r.date}</span>
+  </div>`).join('');
+}
+
+// ===================== TOPICS =====================
+function renderTopics() {
+  const tDone = STORE.get('topicsDone') || {};
+  document.getElementById('topicsList').innerHTML = TOPICS.map((t,i)=>`
+    <div style="display:flex;gap:10px;align-items:center;padding:8px;background:var(--surface);border-radius:8px;border:1px solid var(--border);cursor:pointer" onclick="toggleTopic(${i}, this)">
+      <div style="width:20px;height:20px;border-radius:50%;border:2px solid ${tDone[i]?'var(--accent3)':'var(--muted)'};background:${tDone[i]?'var(--accent3)':'transparent'};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:#fff">${tDone[i]?'✓':''}</div>
+      <span style="font-size:13px;${tDone[i]?'text-decoration:line-through;color:var(--muted)':''}">${t.text}</span>
+    </div>`).join('');
+}
+
+function toggleTopic(i) {
+  const tDone = STORE.get('topicsDone') || {};
+  tDone[i] = !tDone[i];
+  STORE.set('topicsDone', tDone);
+  renderTopics();
+}
+
+// ===================== INCOME =====================
+function addIncome() {
+  const title = document.getElementById('incomeTitle').value.trim();
+  const amount = parseFloat(document.getElementById('incomeAmount').value);
+  const type = document.getElementById('incomeType').value;
+  if(!title || isNaN(amount) || amount<=0) return;
+  const list = STORE.get('income') || [];
+  list.unshift({ id:Date.now(), title, amount, type, date: new Date().toLocaleDateString('ar') });
+  STORE.set('income', list);
+  document.getElementById('incomeTitle').value = '';
+  document.getElementById('incomeAmount').value = '';
+  renderIncome();
+}
+
+function deleteIncome(id) {
+  const list = (STORE.get('income')||[]).filter(x=>x.id!==id);
+  STORE.set('income', list);
+  renderIncome();
+}
+
+function renderIncome() {
+  const list = STORE.get('income') || [];
+  const total = list.reduce((s,x)=>s+x.amount,0);
+  const phone = list.filter(x=>x.type==='phone').reduce((s,x)=>s+x.amount,0);
+  const freelance = list.filter(x=>x.type==='freelance').reduce((s,x)=>s+x.amount,0);
+  const other = list.filter(x=>!['phone','freelance'].includes(x.type)).reduce((s,x)=>s+x.amount,0);
+
+  document.getElementById('totalIncome').textContent = total.toFixed(0)+' $';
+  document.getElementById('phoneIncome').textContent = phone.toFixed(0)+'$';
+  document.getElementById('freelanceIncome').textContent = freelance.toFixed(0)+'$';
+  document.getElementById('otherIncome').textContent = other.toFixed(0)+'$';
+
+  const el = document.getElementById('incomeList');
+  if(!list.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">لا يوجد دخل مسجّل بعد<br><span style="font-size:11px">ابدأ بتسجيل أول قرش بتكسبه 💪</span></div>'; return; }
+  const icons = { phone:'📱', freelance:'💻', resell:'🔄', other:'✨' };
+  el.innerHTML = list.map(x=>`<div class="income-item">
+    <span class="income-icon">${icons[x.type]||'💵'}</span>
+    <div class="income-info">
+      <div class="income-title-text">${x.title}</div>
+      <div class="income-date">${x.date}</div>
+    </div>
+    <div class="income-amount">+${x.amount}$</div>
+    <button class="income-del" onclick="deleteIncome(${x.id})">✕</button>
+  </div>`).join('');
+}
+
+// ===================== WEEKLY =====================
+function renderWeek() {
+  const days = ['أح','إث','ثل','أر','خم','جم','سب'];
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay());
+  const todayStr = now.toDateString();
+
+  let html = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate()+i);
+    const ds = d.toDateString();
+    const isToday = ds === todayStr;
+    const isDone = (STORE.get('weekDone')||{})[ds];
+    html += `<div class="day-cell ${isToday?'today':''} ${isDone?'done':''}" onclick="toggleDayDone('${ds}', this)">
+      <span class="day-label">${days[i]}</span>
+      <span class="day-num">${d.getDate()}</span>
+      ${isDone?'<span style="font-size:8px;color:var(--accent3)">✓</span>':''}
+    </div>`;
+  }
+  document.getElementById('weekGrid').innerHTML = html;
+}
+
+function toggleDayDone(ds, el) {
+  const wd = STORE.get('weekDone') || {};
+  wd[ds] = !wd[ds];
+  STORE.set('weekDone', wd);
+  renderWeek();
+}
+
+function renderWeekStats() {
+  const goals = STORE.get('goals') || [];
+  const done = goals.filter(g=>g.done).length;
+  const repairs = (STORE.get('repairs')||[]).length;
+  const income = (STORE.get('income')||[]).reduce((s,x)=>s+x.amount,0);
+  document.getElementById('weekStats').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:13px;color:var(--muted)">أهداف منجزة</span>
+        <span style="font-size:15px;font-weight:700;color:var(--accent3)">${done} / ${goals.length}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:13px;color:var(--muted)">عمليات صيانة مسجّلة</span>
+        <span style="font-size:15px;font-weight:700;color:var(--accent)">${repairs}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+        <span style="font-size:13px;color:var(--muted)">إجمالي الدخل المسجّل</span>
+        <span style="font-size:15px;font-weight:700;color:var(--accent3)">${income.toFixed(0)}$</span>
+      </div>
+    </div>`;
+}
+
+// ===================== NOTE =====================
+function loadNote() {
+  document.getElementById('dailyNote').value = STORE.get('dailyNote') || '';
+  document.getElementById('dailyNote').addEventListener('input', e => {
+    STORE.set('dailyNote', e.target.value);
+  });
+}
+
+// ===================== TABS =====================
+function showTab(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='weekly') { renderWeek(); renderWeekStats(); }
+}
+
+// ===================== RESET =====================
+function confirmReset() {
+  if(confirm('تأكيد يوم جديد؟ بيتم مسح إنجازات الجدول اليومي فقط (الأهداف والدخل والمهارات بتنضل)')) {
+    STORE.set('scheduleDone', {});
+    STORE.set('dailyNote', '');
+    document.getElementById('dailyNote').value = '';
+    renderSchedule();
+    updateStats();
+  }
+}
+
+// ===================== START =====================
+init();
+</script>
+</body>
+</html>
